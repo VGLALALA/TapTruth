@@ -1,59 +1,71 @@
-# 💧 TapTruth
+<h1 align="center">💧 TapTruth</h1>
 
-Know what's in your tap. A hackathon prototype that helps people find out if a lead pipe brings water into their home.
+<p align="center"><strong>What kind of pipe brings water into your home?</strong><br>
+Explore Chicago’s service line inventory, check an exposed pipe, and find out what to do next.</p>
 
-**UN SDG target 6.1:** safe and affordable drinking water for all.
+<p align="center"><a href="https://taptruth.vercel.app"><strong>Explore the Chicago map ↗</strong></a> &nbsp; · &nbsp; <a href="https://taptruth-app.vercel.app"><strong>Try the mobile app ↗</strong></a></p>
 
-[Explore the Chicago map](https://taptruth.vercel.app) · [Try the mobile app](https://taptruth-app.vercel.app)
+## From Chicago to your front door
 
-## Screenshots
+Start with the citywide map to see how pipe materials vary across neighborhoods. Then search a street address or drop a pin to read the city’s record for a home.
 
-The citywide map shows how service line materials vary across Chicago. Search an address to see what the inventory records for an individual home.
+<p align="center">
+  <img src="docs/screenshots/02-citywide-map.jpg" width="49%" alt="Chicago service line materials by census tract">
+  <img src="docs/screenshots/03-address-search.jpg" width="49%" alt="Street address selected on the map with its service line record">
+</p>
 
-| Citywide map | Address lookup |
-| --- | --- |
-| ![Chicago map showing service line materials by census tract](docs/screenshots/02-citywide-map.jpg) | ![Chicago address search with a service line result on the map](docs/screenshots/03-address-search.jpg) |
+**Have an exposed pipe?** Add a photo and enter your scratch and magnet test results to narrow down the material. The site also covers water testing, filters, flushing, and replacement funding.
 
-The [companion mobile app](mobile/README.md) uses 30 fictional homes so you can practice reading a record, adding a note, and retrieving a saved check on your phone.
+## Keep a check on your phone
 
-![Mobile app walkthrough showing how to check a sample home, save the result, and find it again](docs/screenshots/app-01-check-save-find.jpg)
+Try the companion app with one of 30 fictional homes. Open a record, read the material listed for each pipe segment, and save a note. Open **My checks** to find it again, even after closing the browser.
 
-## Features
-1. **Address lookup**: search an address and see its service line material on a map (lead / galvanized / unknown / copper).
-2. **Pipe check**: upload a photo and answer the scratch and magnet tests to identify your pipe.
-3. **What to do**: testing, filters, flushing, and replacement funding.
+<p align="center"><a href="mobile/README.md"><img src="docs/screenshots/app-01-check-save-find.jpg" width="85%" alt="Mobile app showing a sample home's record, a saved note, and the My checks list"></a></p>
 
-## Run it
-No build step. Serve the folder and open it in a browser:
+## Run locally
+
+Serve the repository root with Python. Both apps run directly in the browser.
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000 for the Chicago map or http://localhost:8000/mobile/ for the sample app.
+[Open the map locally](http://localhost:8000) · [Open the mobile app locally](http://localhost:8000/mobile/)
 
-## Data
-The map uses the **City of Chicago 2025 water service line inventory** (491,684 service lines, submitted to the
-Illinois EPA in April 2025), parsed and geocoded by Inside Climate News, Grist and WBEZ:
-https://github.com/InsideClimateNews/2025-08-chicago-lead-service-lines
+## Behind the map
 
-`tools/build_data.py` packs their `processed_data/service_lines1.csv`, `service_lines2.csv` and
-`chicago_tracts_filled.geojson` into `data/chicago/`:
+The map draws on **491,684 service lines** in Chicago’s 2025 inventory, submitted to the Illinois EPA in April 2025. Inside Climate News, Grist, and WBEZ parsed and geocoded the records. The inventory can contain gaps, errors, and duplicates. Chicago treats lines recorded as “unknown” as suspected lead. [Explore the source data](https://github.com/InsideClimateNews/2025-08-chicago-lead-service-lines)
 
-- `grid/<lat*100>_<lng*100>.json`: service lines in 0.01° cells, loaded only for the area being viewed
-- `streets.json`: street name → house-number range per cell, for address search
-- `tracts.geojson`: lead / galvanized / suspected-lead / not-lead counts per census tract
-- `summary.json`, `cells.json`: citywide totals and the list of cells
+<details>
+<summary><strong>Data files and rebuild instructions</strong></summary>
 
-To rebuild (for example, when a newer inventory is published):
+The map loads records from <code>data/chicago/</code> as you navigate.
+
+| File | What it contains |
+| --- | --- |
+| `grid/<lat*100>_<lng*100>.json` | Service lines grouped into 0.01° cells |
+| `streets.json` | Street names and house-number ranges for address search |
+| `tracts.geojson` | Material counts by census tract |
+| `summary.json` and `cells.json` | Citywide totals and the list of map cells |
+
+Place `service_lines1.csv`, `service_lines2.csv`, and `chicago_tracts_filled.geojson` from the source dataset in one folder. From the repository root, run the following command with that folder’s path.
 
 ```bash
-python tools/build_data.py <folder with the downloaded CSVs + geojson> data/chicago
+python tools/build_data.py /path/to/source-data data/chicago
 ```
 
-The city's data is incomplete and may contain errors and duplicates. "Unknown" lines are treated by the city as
-suspected lead. `data/service_lines.json` is the old 12-address demo file and is no longer used.
+The original 12-address demo is archived in `data/service_lines.json`.
 
-## Next steps
-- Add an AI image model for the photo check (hook point in `app.js`)
-- Let users submit pipe results to fill in "unknown" addresses
+</details>
+
+<details>
+<summary><strong>Planned features</strong></summary>
+
+- Add image recognition to the guided pipe check.
+- Let residents submit pipe observations for addresses with unknown materials.
+
+</details>
+
+---
+
+TapTruth is a hackathon project supporting **UN Sustainable Development Goal 6.1** — safe and affordable drinking water for all.
