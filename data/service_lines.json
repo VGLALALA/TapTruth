@@ -1,0 +1,18 @@
+{
+  "city": "Chicago, IL (demo data)",
+  "note": "Sample records for the demo. Replace with the city's published lead service line inventory.",
+  "records": [
+    {"address": "1200 W Madison St", "lat": 41.8817, "lng": -87.6584, "material": "lead", "year_built": 1921},
+    {"address": "2450 N Clark St", "lat": 41.9269, "lng": -87.6409, "material": "lead", "year_built": 1908},
+    {"address": "3300 S Halsted St", "lat": 41.8336, "lng": -87.6464, "material": "unknown", "year_built": 1952},
+    {"address": "500 N Michigan Ave", "lat": 41.8910, "lng": -87.6243, "material": "copper", "year_built": 1993},
+    {"address": "4800 N Broadway", "lat": 41.9700, "lng": -87.6595, "material": "lead", "year_built": 1915},
+    {"address": "6000 S Cottage Grove Ave", "lat": 41.7860, "lng": -87.6060, "material": "galvanized", "year_built": 1938},
+    {"address": "1600 W Division St", "lat": 41.9033, "lng": -87.6681, "material": "unknown", "year_built": 1964},
+    {"address": "233 S Wacker Dr", "lat": 41.8789, "lng": -87.6359, "material": "copper", "year_built": 1973},
+    {"address": "7100 S Western Ave", "lat": 41.7649, "lng": -87.6835, "material": "lead", "year_built": 1926},
+    {"address": "2800 W Fullerton Ave", "lat": 41.9248, "lng": -87.6970, "material": "galvanized", "year_built": 1931},
+    {"address": "1000 W Belmont Ave", "lat": 41.9398, "lng": -87.6544, "material": "unknown", "year_built": 1947},
+    {"address": "3900 W 26th St", "lat": 41.8444, "lng": -87.7233, "material": "lead", "year_built": 1912}
+  ]
+}

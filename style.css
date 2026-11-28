@@ -1,0 +1,32 @@
+:root{--bg:#f4f8fb;--fg:#12263a;--card:#fff;--accent:#1677d2;--lead:#d64545;--galv:#e08a1e;--unknown:#8a94a6;--safe:#2e9e5b;--muted:#5b6b7c}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a24;--fg:#e6eef5;--card:#172532;--muted:#9fb0c0}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:24px 16px 8px;text-align:center}
+header h1{margin:0;font-size:2rem}
+header p{margin:6px 0 0;color:var(--muted)}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px 16px}
+.tab{border:1px solid var(--accent);background:transparent;color:var(--accent);padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600}
+.tab.active{background:var(--accent);color:#fff}
+main{max-width:860px;margin:0 auto;padding:0 16px 32px}
+.panel{display:none}.panel.active{display:block}
+form{display:flex;gap:8px;flex-wrap:wrap}
+#lookup-form input{flex:1;min-width:200px;padding:12px;border-radius:10px;border:1px solid #c5d2de;font-size:1rem}
+button[type=submit]{padding:12px 20px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+#map{height:380px;border-radius:12px;margin-top:16px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:.9rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.result{margin-top:16px;padding:16px;border-radius:12px;background:var(--card);border-left:6px solid var(--unknown)}
+.result h2{margin:0 0 6px}
+.result.lead{border-color:var(--lead)}.result.galvanized{border-color:var(--galv)}.result.copper{border-color:var(--safe)}
+#scan-form{flex-direction:column}
+fieldset{border:1px solid #c5d2de;border-radius:10px;padding:12px;background:var(--card)}
+fieldset label{display:block;padding:4px 0}
+.upload{display:inline-block;padding:12px 16px;border:2px dashed var(--accent);border-radius:10px;cursor:pointer;margin:8px 0}
+.upload input{display:none}
+#preview{display:block;max-width:100%;max-height:240px;border-radius:10px;margin:8px 0}
+#preview:not([src]){display:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:var(--card);padding:16px;border-radius:12px}
+.card h3{margin:0 0 6px}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:16px}

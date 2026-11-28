@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TapTruth</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>💧 TapTruth</h1>
+    <p>Know what's in your tap. Find out if lead pipes bring water to your home.</p>
+  </header>
+
+  <nav>
+    <button class="tab active" data-tab="lookup">1. Address lookup</button>
+    <button class="tab" data-tab="scan">2. Pipe check</button>
+    <button class="tab" data-tab="act">3. What to do</button>
+  </nav>
+
+  <main>
+    <section id="lookup" class="panel active">
+      <form id="lookup-form">
+        <input id="address" list="addr-list" placeholder="Enter an address, e.g. 1200 W Madison St" autocomplete="off">
+        <datalist id="addr-list"></datalist>
+        <button type="submit">Check</button>
+      </form>
+      <div id="lookup-result"></div>
+      <div id="map"></div>
+      <div class="legend">
+        <span><i style="background:var(--lead)"></i>Lead</span>
+        <span><i style="background:var(--galv)"></i>Galvanized</span>
+        <span><i style="background:var(--unknown)"></i>Unknown</span>
+        <span><i style="background:var(--safe)"></i>Copper / safe</span>
+      </div>
+    </section>
+
+    <section id="scan" class="panel">
+      <p>Find the pipe where water enters your home (usually in the basement, near the meter).</p>
+      <label class="upload">
+        📷 Upload a photo of your pipe
+        <input type="file" id="photo" accept="image/*" capture="environment">
+      </label>
+      <img id="preview" alt="">
+      <form id="scan-form">
+        <fieldset>
+          <legend>Gently scratch the pipe with a coin. What color is the scratch?</legend>
+          <label><input type="radio" name="scratch" value="silver"> Shiny silver</label>
+          <label><input type="radio" name="scratch" value="copper"> Copper / penny color</label>
+          <label><input type="radio" name="scratch" value="gray"> Dull gray, stays dull</label>
+        </fieldset>
+        <fieldset>
+          <legend>Does a fridge magnet stick to it?</legend>
+          <label><input type="radio" name="magnet" value="yes"> Yes</label>
+          <label><input type="radio" name="magnet" value="no"> No</label>
+        </fieldset>
+        <button type="submit">Get result</button>
+      </form>
+      <div id="scan-result"></div>
+    </section>
+
+    <section id="act" class="panel">
+      <div class="cards">
+        <div class="card"><h3>🧪 Test your water</h3><p>Many cities offer free lead test kits. In Chicago call 311 or request one online.</p></div>
+        <div class="card"><h3>🚰 Use a filter</h3><p>Pick a filter certified to <b>NSF/ANSI 53</b> for lead removal. Use it for drinking and cooking.</p></div>
+        <div class="card"><h3>⏱️ Flush first</h3><p>If water sat for 6+ hours, run cold water for a few minutes before drinking.</p></div>
+        <div class="card"><h3>🔥 Cold only</h3><p>Never use hot tap water for cooking or baby formula. Hot water picks up more lead.</p></div>
+        <div class="card"><h3>💵 Get it replaced</h3><p>Federal and city programs help pay for lead pipe replacement. Ask your water utility.</p></div>
+        <div class="card"><h3>👶 Protect kids</h3><p>Ask a doctor for a blood lead test for children under 6 and pregnant people.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>SDG 6.1: safe and affordable drinking water for all. Demo data only.</footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
