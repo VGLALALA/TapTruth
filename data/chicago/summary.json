@@ -1,0 +1,12 @@
+{
+ "source": "City of Chicago 2025 water service line inventory (submitted to Illinois EPA, April 2025), parsed and geocoded by Inside Climate News / Grist / WBEZ",
+ "source_url": "https://github.com/InsideClimateNews/2025-08-chicago-lead-service-lines",
+ "cell": 0.01,
+ "total": 491684,
+ "counts": {
+  "U": 251233,
+  "L": 150864,
+  "GRR": 10526,
+  "NL": 79061
+ }
+}

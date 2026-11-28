@@ -4,77 +4,166 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TapTruth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
-  <header>
-    <h1>💧 TapTruth</h1>
-    <p>Know what's in your tap. Find out if lead pipes bring water to your home.</p>
+  <header class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-inner">
+      <div class="logo" aria-hidden="true">
+        <span class="ripple"></span><span class="ripple r2"></span>
+        <svg viewBox="0 0 64 64" width="64" height="64">
+          <defs>
+            <linearGradient id="dropGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#9ff3ff"/>
+              <stop offset="1" stop-color="#1b8cff"/>
+            </linearGradient>
+          </defs>
+          <path d="M32 4C32 4 12 28 12 41a20 20 0 0 0 40 0C52 28 32 4 32 4Z" fill="url(#dropGrad)"/>
+          <path d="M22 42a10 10 0 0 0 8 10" stroke="#fff" stroke-opacity=".7" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="pill">🌍 UN SDG 6.1 · Safe drinking water for all</span>
+      <h1>Tap<span>Truth</span></h1>
+      <p class="tagline">Know what's in your tap. Find out in seconds whether a lead pipe carries water into your home.</p>
+      <div class="hero-cta">
+        <a class="cta-primary" href="https://taptruth-app.vercel.app" rel="noopener">📱 Try the mobile app</a>
+        <a class="cta-ghost" href="#app">How it works</a>
+      </div>
+    </div>
+    <svg class="waves" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+      <path class="wave w1" d="M0 60 C 240 110 480 10 720 60 S 1200 110 1440 60 V120 H0Z"/>
+      <path class="wave w2" d="M0 70 C 240 30 480 120 720 70 S 1200 30 1440 70 V120 H0Z"/>
+      <path class="wave w3" d="M0 85 C 240 115 480 55 720 85 S 1200 115 1440 85 V120 H0Z"/>
+    </svg>
   </header>
 
-  <nav>
-    <button class="tab active" data-tab="lookup">1. Address lookup</button>
-    <button class="tab" data-tab="scan">2. Pipe check</button>
-    <button class="tab" data-tab="act">3. What to do</button>
+  <section class="stats" aria-label="Inventory summary">
+    <div class="stat total"><b data-count="total">–</b><span>Chicago service lines</span></div>
+    <div class="stat lead"><b data-count="lead">–</b><span><i></i>Lead</span></div>
+    <div class="stat galvanized"><b data-count="galvanized">–</b><span><i></i>Galvanized</span></div>
+    <div class="stat unknown"><b data-count="unknown">–</b><span><i></i>Suspected lead</span></div>
+    <div class="stat notlead"><b data-count="notlead">–</b><span><i></i>Not lead</span></div>
+  </section>
+
+  <section id="app" class="app-promo" aria-labelledby="app-title">
+    <div class="app-promo-text">
+      <span class="eyebrow">The TapTruth mobile app</span>
+      <h2 id="app-title">Check a home, test a pipe, keep the result</h2>
+      <p>The app is for people who want to know if a lead pipe brings water into a home: renters, homeowners and parents.</p>
+      <ol>
+        <li><b>Check a home:</b> see all three parts of its service line (city side, gooseneck, your side).</li>
+        <li><b>Pipe test:</b> no record? Two questions (coin scratch and magnet) give a first answer.</li>
+        <li><b>Save it:</b> results and notes are saved on your phone under "My checks".</li>
+      </ol>
+      <p class="app-note">🧪 The app runs in <b>sample mode</b> with 30 fictional homes, so anyone can try it safely. No account, no real data.</p>
+      <a class="cta-primary" href="https://taptruth-app.vercel.app" rel="noopener">Open the app on your phone</a>
+      <p class="app-url">taptruth-app.vercel.app · works in any phone browser, no install needed</p>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <span class="tab-indicator" aria-hidden="true"></span>
+    <button class="tab active" data-tab="lookup" role="tab"><span>📍</span> Address lookup</button>
+    <button class="tab" data-tab="scan" role="tab"><span>🔍</span> Pipe check</button>
+    <button class="tab" data-tab="act" role="tab"><span>🛡️</span> What to do</button>
   </nav>
 
   <main>
     <section id="lookup" class="panel active">
-      <form id="lookup-form">
-        <input id="address" list="addr-list" placeholder="Enter an address, e.g. 1200 W Madison St" autocomplete="off">
-        <datalist id="addr-list"></datalist>
-        <button type="submit">Check</button>
-      </form>
-      <div id="lookup-result"></div>
-      <div id="map"></div>
-      <div class="legend">
-        <span><i style="background:var(--lead)"></i>Lead</span>
-        <span><i style="background:var(--galv)"></i>Galvanized</span>
-        <span><i style="background:var(--unknown)"></i>Unknown</span>
-        <span><i style="background:var(--safe)"></i>Copper / safe</span>
+      <div class="panel-head">
+        <h2>Search your address</h2>
+        <p>Checked against Chicago's 2025 inventory of every water service line. Or click anywhere on the map to drop a pin.</p>
       </div>
+      <form id="lookup-form" class="search">
+        <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="address" list="addr-list" placeholder="e.g. 1200 W Madison St" autocomplete="off" aria-label="Address">
+        <datalist id="addr-list"></datalist>
+        <button type="submit" class="btn-primary">Check address</button>
+      </form>
+      <div class="map-wrap">
+        <div id="map"></div>
+        <div class="map-hint" id="map-hint">📍 Click anywhere to drop a pin · zoom in to see every line</div>
+        <div class="legend">
+          <div class="legend-row" id="legend-tracts">
+            <small>Confirmed lead share by census tract</small>
+            <span class="ramp"><b style="background:#fde3c8"></b><b style="background:#f9c093"></b><b style="background:#f2905f"></b><b style="background:#e05a43"></b><b style="background:#b8283a"></b></span>
+            <small class="ramp-labels"><span>0%</span><span>50%+</span></small>
+          </div>
+          <div class="legend-row" id="legend-dots">
+            <span><i style="background:var(--lead)"></i>Lead</span>
+            <span><i style="background:var(--galv)"></i>Galvanized</span>
+            <span><i style="background:var(--unknown)"></i>Suspected lead</span>
+            <span><i style="background:var(--safe)"></i>Not lead</span>
+          </div>
+        </div>
+      </div>
+      <div id="lookup-result"></div>
     </section>
 
     <section id="scan" class="panel">
-      <p>Find the pipe where water enters your home (usually in the basement, near the meter).</p>
-      <label class="upload">
-        📷 Upload a photo of your pipe
-        <input type="file" id="photo" accept="image/*" capture="environment">
-      </label>
-      <img id="preview" alt="">
-      <form id="scan-form">
-        <fieldset>
-          <legend>Gently scratch the pipe with a coin. What color is the scratch?</legend>
-          <label><input type="radio" name="scratch" value="silver"> Shiny silver</label>
-          <label><input type="radio" name="scratch" value="copper"> Copper / penny color</label>
-          <label><input type="radio" name="scratch" value="gray"> Dull gray, stays dull</label>
-        </fieldset>
-        <fieldset>
-          <legend>Does a fridge magnet stick to it?</legend>
-          <label><input type="radio" name="magnet" value="yes"> Yes</label>
-          <label><input type="radio" name="magnet" value="no"> No</label>
-        </fieldset>
-        <button type="submit">Get result</button>
-      </form>
+      <div class="panel-head">
+        <h2>Identify your pipe</h2>
+        <p>Find the pipe where water enters your home, usually in the basement near the meter.</p>
+      </div>
+      <div class="scan-grid">
+        <label class="dropzone">
+          <input type="file" id="photo" accept="image/*" capture="environment">
+          <img id="preview" alt="Photo of your pipe">
+          <span class="dz-empty">
+            <span class="dz-icon">📷</span>
+            <b>Upload a photo of your pipe</b>
+            <small>Tap to take a picture or choose a file</small>
+          </span>
+        </label>
+        <form id="scan-form">
+          <fieldset>
+            <legend><span class="step">1</span> Gently scratch the pipe with a coin. What color is the scratch?</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="scratch" value="silver"><span><i class="sw silver"></i>Shiny silver</span></label>
+              <label class="choice"><input type="radio" name="scratch" value="copper"><span><i class="sw copper"></i>Penny color</span></label>
+              <label class="choice"><input type="radio" name="scratch" value="gray"><span><i class="sw gray"></i>Dull gray</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend><span class="step">2</span> Does a fridge magnet stick to it?</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="magnet" value="yes"><span>🧲 Yes, it sticks</span></label>
+              <label class="choice"><input type="radio" name="magnet" value="no"><span>🚫 No</span></label>
+            </div>
+          </fieldset>
+          <button type="submit" class="btn-primary">Get my result</button>
+        </form>
+      </div>
       <div id="scan-result"></div>
     </section>
 
     <section id="act" class="panel">
+      <div class="panel-head">
+        <h2>Protect your household</h2>
+        <p>Practical steps you can take today, whatever your pipe is made of.</p>
+      </div>
       <div class="cards">
-        <div class="card"><h3>🧪 Test your water</h3><p>Many cities offer free lead test kits. In Chicago call 311 or request one online.</p></div>
-        <div class="card"><h3>🚰 Use a filter</h3><p>Pick a filter certified to <b>NSF/ANSI 53</b> for lead removal. Use it for drinking and cooking.</p></div>
-        <div class="card"><h3>⏱️ Flush first</h3><p>If water sat for 6+ hours, run cold water for a few minutes before drinking.</p></div>
-        <div class="card"><h3>🔥 Cold only</h3><p>Never use hot tap water for cooking or baby formula. Hot water picks up more lead.</p></div>
-        <div class="card"><h3>💵 Get it replaced</h3><p>Federal and city programs help pay for lead pipe replacement. Ask your water utility.</p></div>
-        <div class="card"><h3>👶 Protect kids</h3><p>Ask a doctor for a blood lead test for children under 6 and pregnant people.</p></div>
+        <article class="card"><div class="card-icon">🧪</div><h3>Test your water</h3><p>Many cities offer free lead test kits. In Chicago call 311 or request one online.</p></article>
+        <article class="card"><div class="card-icon">🚰</div><h3>Use a filter</h3><p>Pick a filter certified to <b>NSF/ANSI 53</b> for lead removal. Use it for drinking and cooking.</p></article>
+        <article class="card"><div class="card-icon">⏱️</div><h3>Flush first</h3><p>If water sat for 6+ hours, run cold water for a few minutes before drinking.</p></article>
+        <article class="card"><div class="card-icon">❄️</div><h3>Cold only</h3><p>Never use hot tap water for cooking or baby formula. Hot water picks up more lead.</p></article>
+        <article class="card"><div class="card-icon">💵</div><h3>Get it replaced</h3><p>Federal and city programs help pay for lead pipe replacement. Ask your water utility.</p></article>
+        <article class="card"><div class="card-icon">👶</div><h3>Protect kids</h3><p>Ask a doctor for a blood lead test for children under 6 and pregnant people.</p></article>
       </div>
     </section>
   </main>
 
-  <footer>SDG 6.1: safe and affordable drinking water for all. Demo data only.</footer>
+  <footer>💧 TapTruth · SDG 6.1: safe and affordable drinking water for all<br>
+    Data: City of Chicago 2025 water service line inventory, parsed and geocoded by
+    <a href="https://github.com/InsideClimateNews/2025-08-chicago-lead-service-lines" target="_blank" rel="noopener">Inside Climate News, Grist &amp; WBEZ</a>.
+    The city's data is incomplete and may contain errors. Always confirm with a water test.</footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

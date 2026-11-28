@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#061a33">
+  <meta name="description" content="TapTruth mobile app (sample mode): check a home's water service line, run a pipe test and save your results.">
+  <title>TapTruth app</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#/check" aria-label="TapTruth home">
+        <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ff3ff"/><stop offset="1" stop-color="#1b8cff"/></linearGradient></defs><path d="M32 4C32 4 12 28 12 41a20 20 0 0 0 40 0C52 28 32 4 32 4Z" fill="url(#g)"/></svg>
+        <span>Tap<b>Truth</b></span>
+      </a>
+      <span class="sample-badge" title="All data in this app is fictional sample data">SAMPLE MODE</span>
+    </header>
+    <div id="net" class="net" role="status" hidden>You're offline. Sample data and your saved checks still work.</div>
+    <main id="main" tabindex="-1"></main>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <nav class="tabbar" aria-label="Main">
+      <a href="#/check" data-tab="check"><span aria-hidden="true">🏠</span>Check</a>
+      <a href="#/pipe" data-tab="pipe"><span aria-hidden="true">🔍</span>Pipe test</a>
+      <a href="#/saved" data-tab="saved"><span aria-hidden="true">🗂️</span>My checks</a>
+      <a href="#/about" data-tab="about"><span aria-hidden="true">ℹ️</span>About</a>
+    </nav>
+  </div>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
