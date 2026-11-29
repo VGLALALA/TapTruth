@@ -3,12 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TapTruth</title>
+  <title>TapTruth · What kind of pipe brings water into your home?</title>
+  <meta name="description" content="Check Chicago's 2025 water service line inventory for your address, identify an exposed pipe, and find out what to do next. Covers 491,684 service lines.">
+  <meta name="theme-color" content="#061a33">
+  <link rel="icon" href="mobile/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="mobile/icon-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TapTruth · What kind of pipe brings water into your home?">
+  <meta property="og:description" content="Search Chicago's 2025 service line inventory, check an exposed pipe, and find out what to do next.">
+  <meta property="og:url" content="https://taptruth.vercel.app">
+  <meta property="og:image" content="https://taptruth.vercel.app/docs/screenshots/02-citywide-map.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
+    integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw=="
+    crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="preload" href="data/chicago/summary.json" as="fetch" crossorigin>
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
   <header class="hero">
@@ -66,15 +80,15 @@
     </div>
   </section>
 
-  <nav class="tabs" role="tablist">
+  <nav class="tabs" role="tablist" aria-label="TapTruth tools">
     <span class="tab-indicator" aria-hidden="true"></span>
-    <button class="tab active" data-tab="lookup" role="tab"><span>📍</span> Address lookup</button>
-    <button class="tab" data-tab="scan" role="tab"><span>🔍</span> Pipe check</button>
-    <button class="tab" data-tab="act" role="tab"><span>🛡️</span> What to do</button>
+    <button class="tab active" data-tab="lookup" role="tab" id="tab-lookup" aria-controls="lookup" aria-selected="true" tabindex="0"><span>📍</span> Address lookup</button>
+    <button class="tab" data-tab="scan" role="tab" id="tab-scan" aria-controls="scan" aria-selected="false" tabindex="-1"><span>🔍</span> Pipe check</button>
+    <button class="tab" data-tab="act" role="tab" id="tab-act" aria-controls="act" aria-selected="false" tabindex="-1"><span>🛡️</span> What to do</button>
   </nav>
 
   <main>
-    <section id="lookup" class="panel active">
+    <section id="lookup" class="panel active" role="tabpanel" aria-labelledby="tab-lookup" tabindex="0">
       <div class="panel-head">
         <h2>Search your address</h2>
         <p>Checked against Chicago's 2025 inventory of every water service line. Or click anywhere on the map to drop a pin.</p>
@@ -88,6 +102,7 @@
       <div class="map-wrap">
         <div id="map"></div>
         <div class="map-hint" id="map-hint">📍 Click anywhere to drop a pin · zoom in to see every line</div>
+        <div class="map-notice" id="map-notice" role="status" aria-live="polite" hidden></div>
         <div class="legend">
           <div class="legend-row" id="legend-tracts">
             <small>Confirmed lead share by census tract</small>
@@ -102,10 +117,10 @@
           </div>
         </div>
       </div>
-      <div id="lookup-result"></div>
+      <div id="lookup-result" role="status" aria-live="polite"></div>
     </section>
 
-    <section id="scan" class="panel">
+    <section id="scan" class="panel" role="tabpanel" aria-labelledby="tab-scan" tabindex="0">
       <div class="panel-head">
         <h2>Identify your pipe</h2>
         <p>Find the pipe where water enters your home, usually in the basement near the meter.</p>
@@ -139,10 +154,10 @@
           <button type="submit" class="btn-primary">Get my result</button>
         </form>
       </div>
-      <div id="scan-result"></div>
+      <div id="scan-result" role="status" aria-live="polite"></div>
     </section>
 
-    <section id="act" class="panel">
+    <section id="act" class="panel" role="tabpanel" aria-labelledby="tab-act" tabindex="0">
       <div class="panel-head">
         <h2>Protect your household</h2>
         <p>Practical steps you can take today, whatever your pipe is made of.</p>
@@ -163,7 +178,9 @@
     <a href="https://github.com/InsideClimateNews/2025-08-chicago-lead-service-lines" target="_blank" rel="noopener">Inside Climate News, Grist &amp; WBEZ</a>.
     The city's data is incomplete and may contain errors. Always confirm with a water test.</footer>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-  <script src="app.js?v=8"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"
+    integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g=="
+    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
