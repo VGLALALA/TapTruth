@@ -26,6 +26,9 @@ export async function withPage(url, fn) {
   const chrome = spawn(CHROME, [
     '--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${dir}`,
     '--no-first-run', '--no-default-browser-check', '--disable-gpu',
+    // CI containers usually cannot set up the sandbox. This browser only ever
+    // loads the local dev server, so dropping it is acceptable here.
+    ...(process.env.CI ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
     '--window-size=1280,900', 'about:blank'
   ], {stdio: 'ignore'});
 
