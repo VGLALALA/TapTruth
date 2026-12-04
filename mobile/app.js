@@ -75,6 +75,7 @@ function saveCheck(check) {
 }
 function deleteCheck(id) {
   const current = readChecks();
+  if (!current.ok) throw new Error('Saved checks could not be read on this phone.');
   writeChecks(current.checks.filter((c) => c.id !== id));
 }
 const newId = () => (crypto.randomUUID ? crypto.randomUUID() : `c-${Date.now()}-${Math.random().toString(16).slice(2)}`);
@@ -88,9 +89,14 @@ function isMissing(v) {
 }
 function classify(parts) {
   if (parts.some((p) => p === 'lead')) return 'lead';
-  if (parts.some((p) => p === 'galvanized_replace' || p === 'galvanized')) return 'galvanized_replace';
+  if (parts.some((p) => p === 'galvanized_replace')) return 'galvanized_replace';
   if (parts.some((p) => p === 'unknown')) return 'suspected_lead';
   return 'not_lead';
+}
+function isValidIsoDate(s) {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(s + 'T00:00:00Z');
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
 }
 function todayInChicago() {
   return new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date());
@@ -126,6 +132,9 @@ function validate(raw, all) {
   if (isMissing(date)) {
     date = null;
     flags.push({code: 'date_unknown', text: 'The record has no date, so we can\'t tell how current it is.'});
+  } else if (!isValidIsoDate(date)) {
+    flags.push({code: 'unrecognized', text: `Unrecognized record date "${date}". We can't tell how current it is.`});
+    date = null;
   } else {
     const ageYears = (Date.parse(todayInChicago()) - Date.parse(date)) / (365.25 * 864e5);
     if (ageYears > 3) flags.push({code: 'outdated', text: `This record is from ${fmtDate(date)}, over 3 years old. It may not match the pipe today.`});
@@ -134,9 +143,11 @@ function validate(raw, all) {
   if (dupes.length) {
     flags.push({code: 'duplicate', text: `Possible duplicate of ${dupes.map((d) => `${d.record_id} (${d.address})`).join(', ')}. Both records are kept and linked.`, links: dupes.map((d) => d.record_id)});
   }
+  const maxYear = new Date().getFullYear();
+  const yearBuilt = Number.isInteger(raw.year_built) && raw.year_built >= 1800 && raw.year_built <= maxYear ? raw.year_built : null;
   return {
     id: String(raw.record_id), address: raw.address, area: isMissing(raw.area) ? null : raw.area,
-    year_built: Number.isInteger(raw.year_built) ? raw.year_built : null,
+    year_built: yearBuilt,
     parts, classification, expected, date, flags
   };
 }
@@ -184,7 +195,10 @@ function setTab(tab) {
     else a.removeAttribute('aria-current');
   });
 }
-const pill = (cls) => `<span class="pill c-${cls}"><span class="dot" aria-hidden="true"></span>${esc(RESULT[cls].label)}</span>`;
+const pill = (cls) => {
+  const key = RESULT[cls] ? cls : 'unknown';
+  return `<span class="pill c-${key}"><span class="dot" aria-hidden="true"></span>${esc(RESULT[key].label)}</span>`;
+};
 const sampleNotice = `<div class="notice" role="note"><span aria-hidden="true">🧪</span><div><b>Sample mode: fictional data</b>These 30 homes and addresses are made up for the demo. Nothing here describes a real home.</div></div>`;
 
 // ---------- Screens ----------
@@ -210,7 +224,7 @@ async function screenCheck() {
 function localStorageFlag() {
   try { return localStorage.getItem(LOADED_KEY) === '1'; } catch { return false; }
 }
-async function loadAndShow() {
+async function loadAndShow(afterLoad = () => showList('')) {
   const btn = document.getElementById('load');
   const msg = document.getElementById('loadmsg');
   if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Loading…'; }
@@ -218,13 +232,13 @@ async function loadAndShow() {
   try {
     await loadSampleRecords();
     toast(`Loaded ${records.length} sample homes`);
-    showList('');
+    afterLoad();
   } catch (err) {
     const html = `<div class="error" role="alert"><b>Couldn't load the sample records</b>${esc(err.message)}. Check your connection and try again.</div>
       <button class="btn btn-primary btn-block" id="retry">Try again</button>`;
     if (msg) { msg.innerHTML = html; btn.disabled = false; btn.textContent = 'Load sample records'; }
     else $main.insertAdjacentHTML('beforeend', html);
-    document.getElementById('retry').addEventListener('click', () => loadAndShow());
+    document.getElementById('retry').addEventListener('click', () => loadAndShow(afterLoad));
   }
 }
 function showList(query) {
@@ -253,7 +267,13 @@ function showList(query) {
 
 function screenHome(id) {
   setTab('check');
-  if (!records) { loadAndShow().then(() => records && screenHome(id)); return; }
+  if (!records) {
+    const expectedHash = `#/home/${encodeURIComponent(id)}`;
+    loadAndShow(() => {
+      if (records && (location.hash === expectedHash || location.hash === `#/home/${id}`)) screenHome(id);
+    });
+    return;
+  }
   const r = records.find((x) => x.id === id);
   if (!r) {
     render(`<a class="back" href="#/check">← All sample homes</a><div class="error" role="alert"><b>Record not found</b>There's no sample record "${esc(id)}".</div>`, 'Not found');
@@ -389,11 +409,13 @@ function screenPipe() {
         <button class="btn btn-primary btn-block" id="save" style="margin-top:10px">Save to My checks</button>
       </section>`;
     document.getElementById('pres').focus();
-    const addr = document.getElementById('paddr').value.trim();
-    wireSave(() => ({
-      id: newId(), kind: 'pipe_test', saved_at: new Date().toISOString(), record_id: null, address: addr || null,
-      result, answers: {scratch, magnet}, flags: [], note: document.getElementById('note').value.trim(), sample: true
-    }));
+    wireSave(() => {
+      const addr = document.getElementById('paddr').value.trim();
+      return {
+        id: newId(), kind: 'pipe_test', saved_at: new Date().toISOString(), record_id: null, address: addr || null,
+        result, answers: {scratch, magnet}, flags: [], note: document.getElementById('note').value.trim(), sample: true
+      };
+    });
   });
 }
 
@@ -425,7 +447,7 @@ function screenSavedOne(id) {
   }
   const info = RESULT[c.result] || RESULT.unknown;
   const parts = c.parts ? `<h2>Parts at the time of saving</h2><div class="parts">${Object.entries(c.parts).map(([k, v]) => `<div class="part"><div><small>${partName(k)}</small><strong>${esc(PART_LABEL[v] || v)}</strong></div></div>`).join('')}</div>` : '';
-  const answers = c.answers ? `<h2>Your answers</h2><div class="facts"><div class="fact"><small>Scratch colour</small>${esc({silver: 'Shiny silver', copper: 'Penny colour', gray: 'Dull gray'}[c.answers.scratch])}</div><div class="fact"><small>Magnet</small>${c.answers.magnet === 'yes' ? 'Sticks' : 'Doesn\'t stick'}</div></div>` : '';
+  const answers = c.answers ? `<h2>Your answers</h2><div class="facts"><div class="fact"><small>Scratch colour</small>${esc({silver: 'Shiny silver', copper: 'Penny colour', gray: 'Dull gray'}[c.answers.scratch] || c.answers.scratch || 'Unknown')}</div><div class="fact"><small>Magnet</small>${c.answers.magnet === 'yes' ? 'Sticks' : 'Doesn\'t stick'}</div></div>` : '';
   render(`
     <a class="back" href="#/saved">← My checks</a>
     <div class="result-head c-${c.result}">
@@ -503,9 +525,12 @@ function screenAbout() {
 }
 
 // ---------- Router ----------
+function safeDecode(s) {
+  try { return decodeURIComponent(s); } catch { return s; }
+}
 function route() {
   const [, screen, arg] = (location.hash || '#/check').split('/');
-  const id = arg ? decodeURIComponent(arg) : null;
+  const id = arg ? safeDecode(arg) : null;
   if (screen === 'home' && id) return screenHome(id);
   if (screen === 'pipe') return screenPipe();
   if (screen === 'saved' && id) return screenSavedOne(id);

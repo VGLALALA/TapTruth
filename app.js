@@ -41,7 +41,7 @@ const toRad = d => d * Math.PI / 180;
 function distM(a, b) {
   const dLat = toRad(b.lat - a.lat), dLng = toRad(b.lng - a.lng);
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
-  return 2 * 6371000 * Math.asin(Math.sqrt(h));
+  return 2 * 6371000 * Math.asin(Math.sqrt(Math.min(1, h)));
 }
 
 // ---------- Map ----------
@@ -56,14 +56,21 @@ const cellCache = new Map();
 function toRec(row, streets) {
   const [lat, lng, s, n1, n2, zip, cls, g, p, c] = row;
   const street = typeof s === 'number' ? streets[s] : null;
-  const address = street ? `${n1}${n2 ? '-' + n2 : ''} ${street}` : s;
+  const address = street ? `${n1}${n2 != null ? '-' + n2 : ''} ${street}` : s;
   return { lat, lng, street, n1, n2: n2 ?? n1, zip, cls: CLS[cls] || 'unknown', g, p, c, address };
+}
+function fetchJson(url) {
+  return fetch(url).then(r => {
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r.json();
+  });
 }
 function loadCell(key) {
   if (!CELLS.has(key)) return Promise.resolve([]);
   if (!cellCache.has(key)) {
-    cellCache.set(key, fetch(`${DATA}grid/${key}.json`).then(r => r.json())
-      .then(d => d.r.map(row => toRec(row, d.s))).catch(() => []));
+    cellCache.set(key, fetchJson(`${DATA}grid/${key}.json`)
+      .then(d => d.r.map(row => toRec(row, d.s)))
+      .catch(() => { cellCache.delete(key); return []; }));
   }
   return cellCache.get(key);
 }
@@ -75,10 +82,10 @@ async function loadAround(lat, lng) {
 }
 
 const ready = Promise.all([
-  fetch(DATA + 'summary.json').then(r => r.json()),
-  fetch(DATA + 'cells.json').then(r => r.json()),
-  fetch(DATA + 'streets.json').then(r => r.json()),
-  fetch(DATA + 'tracts.geojson').then(r => r.json())
+  fetchJson(DATA + 'summary.json'),
+  fetchJson(DATA + 'cells.json'),
+  fetchJson(DATA + 'streets.json'),
+  fetchJson(DATA + 'tracts.geojson')
 ]).then(([summary, cells, streets, tracts]) => {
   CELLS = new Set(cells);
   STREETS = streets;
@@ -147,8 +154,8 @@ function setupTracts(geo) {
 }
 
 function breakdown(counts, total) {
-  const bar = ORDER.filter(m => counts[m] > 0)
-    .map(m => `<i style="width:${(counts[m] / total * 100).toFixed(2)}%;background:${MAT[m].color}" title="${MAT[m].label}"></i>`).join('');
+  const bar = total > 0 ? ORDER.filter(m => counts[m] > 0)
+    .map(m => `<i style="width:${(counts[m] / total * 100).toFixed(2)}%;background:${MAT[m].color}" title="${MAT[m].label}"></i>`).join('') : '';
   const legend = ORDER.map(m => `<li><b style="background:${MAT[m].color}"></b>${MAT[m].label} <em>${pct(counts[m], total)}%</em></li>`).join('');
   return `<div class="bd-bar">${bar}</div><ul class="bd-legend">${legend}</ul>`;
 }
@@ -208,23 +215,27 @@ function matchStreets(street) {
   if (!hits.length) { const np = namePart(street); hits = keys.filter(k => namePart(k) === np); }
   return hits;
 }
+const MAX_GAP = 100;
 function parseAddress(q) {
   const m = q.trim().match(/^(\d+)(?:-\d+)?\s+(.+)$/);
-  return m ? { n: +m[1], street: normStreet(m[2].replace(/,.*$/, '')) } : null;
+  if (!m) return null;
+  const street = normStreet(m[2].replace(/,.*$/, ''));
+  return street ? { n: +m[1], street } : null;
 }
 // Returns {rec, gap, rank}: gap 0 = exact; otherwise house-number distance on the same street.
-// rank prefers the same side of the street (same odd/even parity) before the opposite side.
+// rank prefers matches within MAX_GAP first, then same side of the street (same odd/even parity) before opposite side.
 async function findAddress(n, street) {
+  if (!Number.isFinite(n) || !street) return null;
   let best = null;
   for (const key of matchStreets(street)) {
     const segs = STREETS[key];
     const gapOf = ([lo, hi]) => n < lo ? lo - n : n > hi ? n - hi : 0;
     let cand = segs.filter(s => gapOf(s) === 0);
-    if (!cand.length) cand = [...segs].sort((a, b) => gapOf(a) - gapOf(b)).slice(0, 1);
+    if (!cand.length) cand = [...segs].sort((a, b) => gapOf(a) - gapOf(b)).slice(0, 2);
     const rows = (await Promise.all(cand.map(s => loadCell(s[2])))).flat().filter(r => r.street === key);
     for (const r of rows) {
       const gap = n >= r.n1 && n <= r.n2 ? 0 : Math.min(Math.abs(n - r.n1), Math.abs(n - r.n2));
-      const rank = gap + (gap && r.n1 % 2 !== n % 2 ? 1000 : 0);
+      const rank = gap > MAX_GAP ? gap + 10000 : gap + (gap && r.n1 % 2 !== n % 2 ? 1000 : 0);
       if (!best || rank < best.rank) best = { rec: r, gap, rank };
     }
   }
@@ -339,9 +350,12 @@ async function analyzeSpot(lat, lng) {
 
   // 1. The address at this spot is in the inventory.
   if (a.house_number && a.road) {
-    const best = await findAddress(parseInt(a.house_number, 10), normStreet(a.road));
-    if (token !== spotToken) return;
-    if (best && best.gap === 0 && distM(pin, best.rec) < 150) { showRecord(best.rec); return; }
+    const houseNum = parseInt(a.house_number, 10);
+    if (Number.isFinite(houseNum)) {
+      const best = await findAddress(houseNum, normStreet(a.road));
+      if (token !== spotToken) return;
+      if (best && best.gap === 0 && distM(pin, best.rec) < 150) { showRecord(best.rec); return; }
+    }
   }
 
   // 2. A service line on record right where the pin is.
@@ -394,9 +408,14 @@ async function analyzeSpot(lat, lng) {
 }
 
 // ---------- Pipe check ----------
+let previewUrl = null;
 document.getElementById('photo').addEventListener('change', e => {
   const f = e.target.files[0];
-  if (f) document.getElementById('preview').src = URL.createObjectURL(f);
+  if (f) {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(f);
+    document.getElementById('preview').src = previewUrl;
+  }
 });
 
 // Same rule the EPA suggests (scratch + magnet test).
@@ -427,6 +446,7 @@ document.getElementById('scan-form').addEventListener('submit', e => {
 const indicator = document.querySelector('.tab-indicator');
 function moveIndicator() {
   const a = document.querySelector('.tab.active');
+  if (!a || !indicator) return;
   indicator.style.left = a.offsetLeft + 'px';
   indicator.style.width = a.offsetWidth + 'px';
 }

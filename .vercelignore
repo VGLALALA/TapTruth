@@ -1,2 +1,8 @@
 .venv
 tools
+tests
+.github
+pyproject.toml
+.pytest_cache
+.ruff_cache
+__pycache__

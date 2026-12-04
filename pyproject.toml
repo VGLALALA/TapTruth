@@ -1,0 +1,28 @@
+[project]
+name = "taptruth"
+version = "1.0.0"
+description = "Chicago lead service line lookup map and companion mobile app"
+requires-python = ">=3.11"
+
+[dependency-groups]
+dev = [
+  "black>=24.0.0",
+  "ruff>=0.8.0",
+  "pytest>=8.0.0",
+]
+
+[tool.black]
+line-length = 88
+target-version = ["py311"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

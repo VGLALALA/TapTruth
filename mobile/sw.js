@@ -14,10 +14,17 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     fetch(e.request)
       .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(e.request, copy));
+        if (res.ok && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, copy));
+        }
         return res;
       })
-      .catch(() => caches.match(e.request, {ignoreSearch: false}).then((hit) => hit || caches.match('index.html')))
+      .catch(() =>
+        caches.match(e.request, {ignoreSearch: false}).then((hit) => {
+          if (hit) return hit;
+          return e.request.mode === 'navigate' ? caches.match('index.html') : Response.error();
+        })
+      )
   );
 });
